@@ -1,0 +1,1951 @@
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="hud-panel">
+      <div id="starsDisplay" class="stars">★☆☆☆☆</div>
+      <div class="sub-metrics">
+        <span id="waveDisplay">موجة 1</span>
+        <span id="killsDisplay">القتلات: 0</span>
+        <span id="comboDisplay" class="combo-badge">x1 COMBO</span>
+        <span id="scoreDisplay">النقاط: 0</span>
+      </div>
+      <div id="starAlert" class="star-alert hidden"></div>
+    </div>
+
+    <div class="hud-panel telemetry-panel">
+      <div class="tele-item"><span>السرعة</span><strong id="speedDisplay">0 KT</strong></div>
+      <div class="tele-item"><span>الارتفاع</span><strong id="altDisplay">0 M</strong></div>
+      <div class="tele-item"><span>الخطورة</span><strong id="threatLevelDisplay">منخفضة</strong></div>
+      <div class="tele-item"><span>الأعلى</span><strong id="bestScoreDisplay">0</strong></div>
+    </div>
+
+    <div class="hud-panel controls-top">
+      <button id="btnPause" class="hud-btn">إيقاف (P)</button>
+      <button id="btnSettings" class="hud-btn">الإعدادات</button>
+      <button id="btnToggleHud" class="hud-btn">HUD (H)</button>
+    </div>
+  </div>
+
+  <div class="hud-mid">
+    <div class="radar-box">
+      <canvas id="radarCanvas" width="168" height="168"></canvas>
+      <div class="radar-label">3D RADAR</div>
+    </div>
+    <div id="killFeed" class="kill-feed"></div>
+  </div>
+
+  <div id="lockReticle" class="lock-reticle hidden">LOCKED</div>
+  <div id="leadReticle" class="lead-reticle hidden">LEAD</div>
+
+  <div class="hud-bottom">
+    <div class="hud-panel vitals-panel">
+      <div class="bar-row">
+        <span>الدروع (SHD)</span>
+        <div class="bar-track"><div id="shieldBar" class="bar-fill shield-fill"></div></div>
+        <strong id="shieldText">100%</strong>
+      </div>
+      <div class="bar-row">
+        <span>الصحة (HP)</span>
+        <div class="bar-track"><div id="hpBar" class="bar-fill hp-fill"></div></div>
+        <strong id="hpText">100%</strong>
+      </div>
+      <div class="bar-row">
+        <span>الطاقة (NRG)</span>
+        <div class="bar-track"><div id="energyBar" class="bar-fill energy-fill"></div></div>
+        <strong id="energyText">100%</strong>
+      </div>
+    </div>
+
+    <div class="hud-panel weapons-panel">
+      <div class="wep-badge">
+        <span>الرشاش [Space / كليك]</span>
+        <strong id="ammoModeText">سريع (RAPID)</strong>
+        <small>[Q] تبديل الذخيرة</small>
+      </div>
+      <div class="wep-badge">
+        <span>صواريخ 3D [E]</span>
+        <strong id="missilesText">8</strong>
+      </div>
+      <div class="wep-badge">
+        <span>مشاعل 3D [X]</span>
+        <strong id="flaresText">6</strong>
+      </div>
+      <div class="wep-badge">
+        <span>مناورة [Shift] / تركيز [R]</span>
+        <strong>ROLL + FOCUS</strong>
+      </div>
+    </div>
+  </div>
+
+  <div id="stallWarning" class="warning-banner hidden">⚠ تحذير: سرعة منخفضة — فقدان الرفع (STALL)</div>
+  <div id="missileWarning" class="warning-banner danger hidden">🚨 تحذير: صاروخ معادٍ يقترب — أطلق المشاعل [X]</div>
+
+  <div class="controls-hint">
+    <span><b>W/S</b>: دفع/كبح</span>
+    <span><b>A/D</b>: انعطاف وميلان</span>
+    <span><b>↑/↓</b>: صعود/هبوط (Pitch)</span>
+    <span><b>Space / كليك</b>: رشاش</span>
+    <span><b>Alt/T</b>: توربو</span>
+    <span><b>E</b>: صاروخ</span>
+    <span><b>X</b>: مشاعل</span>
+    <span><b>Shift</b>: Barrel Roll</span>
+    <span><b>R</b>: تركيز</span>
+    <span><b>Q</b>: ذخيرة</span>
+  </div>
+</div>
+
+<div id="startScreen" class="overlay">
+  <div class="card wide-card">
+    <div class="badge-top">TRUE-SCALE 3D COMBAT FLIGHT // 50 FEATURES</div>
+    <h1>SKY STRIKE 3D: أسياد السماء</h1>
+    <p class="subtitle">طائرات ثلاثية الأبعاد بمقياس حقيقي بالأمتار وأسراب معادية من 1 إلى 5 نجوم</p>
+    <div id="aircraftGrid" class="aircraft-grid"></div>
+    <div class="stats-strip" id="careerStats"></div>
+    <div class="actions-row">
+      <button id="btnLaunch" class="primary-btn">إقلاع وبدء المعركة 3D</button>
+      <button id="btnOpenSettingsStart" class="secondary-btn">إعدادات الجرافيكس والصوت</button>
+    </div>
+  </div>
+</div>
+
+<div id="pauseScreen" class="overlay hidden">
+  <div class="card">
+    <h2>إيقاف مؤقت</h2>
+    <p>تم تجميد الفيزياء والصوت والمشهد الثلاثي الأبعاد مؤقتاً.</p>
+    <div class="actions-col">
+      <button id="btnResume" class="primary-btn">استئناف القتال</button>
+      <button id="btnRestartPause" class="secondary-btn">إعادة تشغيل الجولة</button>
+      <button id="btnChangePlanePause" class="secondary-btn">تغيير الطائرة</button>
+    </div>
+  </div>
+</div>
+
+<div id="settingsScreen" class="overlay hidden">
+  <div class="card">
+    <h2>إعدادات الجرافيكس 3D والصوت</h2>
+    <div class="setting-item">
+      <label for="graphicsQualitySelect">جودة الجرافيكس 3D</label>
+      <select id="graphicsQualitySelect">
+        <option value="high">عالية جداً (ظلال + إضاءة + سحب كثيفة)</option>
+        <option value="medium">متوسطة (أداء متوازن)</option>
+        <option value="low">منخفضة (أعلى فريمات FPS)</option>
+      </select>
+    </div>
+    <div class="setting-item">
+      <label for="volumeRange">مستوى الصوت العام</label>
+      <input id="volumeRange" type="range" min="0" max="100" value="70" />
+    </div>
+    <div class="setting-item checkbox-item">
+      <input id="muteCheckbox" type="checkbox" />
+      <label for="muteCheckbox">كتم الصوت بالكامل</label>
+    </div>
+    <div class="setting-item checkbox-item">
+      <input id="showHudCheckbox" type="checkbox" checked />
+      <label for="showHudCheckbox">إظهار واجهة HUD أثناء اللعب</label>
+    </div>
+    <div class="actions-row">
+      <button id="btnSaveSettings" class="primary-btn">حفظ وإغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div id="gameOverScreen" class="overlay hidden">
+  <div class="card">
+    <div class="badge-top danger-badge">3D MISSION REPORT</div>
+    <h2>تم إسقاط الطائرة!</h2>
+    <div id="endStatsGrid" class="end-stats-grid"></div>
+    <div class="actions-row">
+      <button id="btnPlayAgain" class="primary-btn">إعادة التشغيل فوراً</button>
+      <button id="btnBackToHangar" class="secondary-btn">اختيار طائرة أخرى</button>
+    </div>
+  </div>
+</div>
+styles_css = """* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+html, body, #app, #sceneContainer { width: 100%; height: 100%; overflow: hidden; background: #070d18; font-family: "Segoe UI", Tahoma, sans-serif; color: #eef6ff; }
+.hidden { display: none !important; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 18px; z-index: 10; }
+.hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.hud-panel { background: rgba(9, 17, 31, 0.78); border: 1px solid rgba(110, 185, 255, 0.25); border-radius: 12px; padding: 10px 14px; }
+.stars { font-size: 24px; letter-spacing: 3px; color: #ffd43b; line-height: 1.1; }
+.sub-metrics { display: flex; gap: 12px; align-items: center; margin-top: 6px; font-size: 13px; color: #cfe4ff; flex-wrap: wrap; }
+.combo-badge { background: rgba(255, 138, 0, 0.22); border: 1px solid rgba(255, 159, 26, 0.55); color: #ffb84d; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+.star-alert { margin-top: 6px; font-size: 12px; font-weight: 700; color: #ff6b6b; }
+
+.telemetry-panel { display: flex; gap: 16px; }
+.tele-item { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
+.tele-item span { font-size: 11px; color: #8fb4dc; }
+.tele-item strong { font-size: 15px; color: #fff; margin-top: 2px; }
+
+.controls-top { display: flex; gap: 8px; pointer-events: auto; }
+.hud-btn { background: rgba(24, 43, 74, 0.9); color: #e8f3ff; border: 1px solid rgba(130, 198, 255, 0.35); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.hud-btn:hover { background: rgba(42, 76, 128, 0.95); }
+
+.hud-mid { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.radar-box { background: rgba(7, 15, 28, 0.85); border: 1px solid rgba(72, 219, 175, 0.38); border-radius: 50%; padding: 6px; position: relative; }
+#radarCanvas { display: block; border-radius: 50%; }
+.radar-label { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #63e6be; background: rgba(5, 11, 20, 0.85); padding: 1px 6px; border-radius: 6px; }
+
+.kill-feed { display: flex; flex-direction: column; gap: 6px; max-width: 320px; }
+.feed-item { background: rgba(11, 20, 36, 0.85); border-right: 3px solid #4dabf7; padding: 6px 10px; border-radius: 6px; font-size: 12px; }
+.feed-item.danger { border-right-color: #ff6b6b; color: #ffc9c9; }
+.feed-item.supply { border-right-color: #51cf66; color: #d3f9d8; }
+
+.lock-reticle, .lead-reticle {
+position: fixed; transform: translate(-50%, -50%); pointer-events: none; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; z-index: 12;
+}
+.lock-reticle { width: 46px; height: 46px; border: 2px solid #ffd43b; color: #ffd43b; display: flex; align-items: flex-end; justify-content: center; }
+.lead-reticle { width: 24px; height: 24px; border: 1.5px dashed #66d9e8; border-radius: 50%; color: #66d9e8; display: flex; align-items: center; justify-content: center; font-size: 8px; }
+
+.hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.vitals-panel { min-width: 310px; display: flex; flex-direction: column; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: 112px 1fr 48px; align-items: center; gap: 8px; font-size: 12px; }
+.bar-track { height: 10px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; width: 100%; }
+.shield-fill { background: linear-gradient(90deg, #339af0, #66d9e8); }
+.hp-fill { background: linear-gradient(90deg, #ff6b6b, #51cf66); }
+.energy-fill { background: linear-gradient(90deg, #fcc419, #ff922b); }
+
+.weapons-panel { display: flex; gap: 10px; flex-wrap: wrap; }
+.wep-badge { background: rgba(16, 30, 54, 0.88); border: 1px solid rgba(130, 198, 255, 0.25); border-radius: 9px; padding: 8px 11px; display: flex; flex-direction: column; gap: 2px; min-width: 118px; }
+.wep-badge span { font-size: 10px; color: #9bc0e6; }
+.wep-badge strong { font-size: 14px; color: #fff; }
+.wep-badge small { font-size: 10px; color: #74c0fc; }
+
+.warning-banner { position: fixed; top: 96px; left: 50%; transform: translateX(-50%); background: rgba(245, 159, 0, 0.94); color: #111; font-weight: 800; padding: 8px 18px; border-radius: 999px; font-size: 13px; z-index: 20; }
+.warning-banner.danger { top: 136px; background: rgba(224, 49, 49, 0.95); color: #fff; }
+
+.controls-hint { align-self: center; background: rgba(8, 15, 27, 0.8); border: 1px solid rgba(140, 195, 255, 0.18); padding: 6px 14px; border-radius: 999px; font-size: 11px; color: #bfd8f2; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+.overlay { position: fixed; inset: 0; background: rgba(4, 9, 18, 0.92); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 30; overflow-y: auto; }
+.card { background: rgba(11, 21, 39, 0.98); border: 1px solid rgba(116, 192, 252, 0.3); border-radius: 18px; padding: 26px; max-width: 540px; width: 100%; text-align: center; }
+.wide-card { max-width: 1040px; }
+.badge-top { display: inline-block; background: rgba(51, 154, 240, 0.18); border: 1px solid rgba(116, 192, 252, 0.4); color: #74c0fc; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-bottom: 10px; }
+.danger-badge { background: rgba(250, 82, 82, 0.2); border-color: rgba(255, 107, 107, 0.5); color: #ffa8a8; }
+h1 { font-size: 30px; margin-bottom: 8px; }
+h2 { font-size: 24px; margin-bottom: 10px; }
+.subtitle { color: #b6d0ec; font-size: 14px; margin-bottom: 18px; }
+
+.aircraft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.plane-card { background: rgba(18, 34, 62, 0.88); border: 2px solid rgba(125, 185, 245, 0.22); border-radius: 14px; padding: 14px; cursor: pointer; text-align: right; }
+.plane-card:hover { border-color: #74c0fc; }
+.plane-card.selected { border-color: #ffd43b; background: rgba(34, 58, 98, 0.98); }
+.plane-role { font-size: 11px; color: #63e6be; font-weight: 700; }
+.plane-name { font-size: 15px; font-weight: 800; margin: 4px 0 8px; color: #fff; }
+.plane-spec { font-size: 11px; color: #c5dcf5; line-height: 1.55; }
+
+.stats-strip { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; background: rgba(7, 14, 26, 0.75); border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; font-size: 12px; color: #a5c6ea; }
+.actions-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.actions-col { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.primary-btn, .secondary-btn { padding: 12px 22px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; }
+.primary-btn { background: linear-gradient(135deg, #228be6, #15aabf); color: #fff; }
+.secondary-btn { background: rgba(30, 52, 88, 0.9); color: #dcecff; border: 1px solid rgba(130, 198, 255, 0.32); }
+
+.setting-item { margin: 14px 0; text-align: right; display: flex; flex-direction: column; gap: 6px; }
+.checkbox-item { flex-direction: row; align-items: center; gap: 10px; }
+select, input[type="range"] { width: 100%; padding: 8px 10px; border-radius: 8px; background: #142642; color: #fff; border: 1px solid rgba(130, 198, 255, 0.35); }
+
+.end-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px 0 20px; }
+.end-stat { background: rgba(18, 34, 62, 0.88); border: 1px solid rgba(130, 198, 255, 0.22); border-radius: 10px; padding: 10px; }
+.end-stat span { display: block; font-size: 11px; color: #9bc0e6; }
+.end-stat strong { font-size: 18px; color: #fff; margin-top: 3px; display: block; }
+"""
+
+config_js = """window.SkyStrike3D = window.SkyStrike3D || {};
+
+// 1 scene unit = 1 meter (مقياس حقيقي بالأمتار للطائرات الحربية)
+window.SkyStrike3D.Config = {
+WORLD_RADIUS: 1800,
+MAX_STARS: 5,
+STAR_THRESHOLDS: [0, 3, 8, 15, 25],
+SHIELD_REGEN_DELAY: 4.5,
+SHIELD_REGEN_RATE: 14,
+STALL_SPEED: 42, // m/s (~151 km/h)
+
+AIRCRAFT_ROSTER: [
+{
+id: "heavy_superiority",
+name: "مقاتلة تفوق جوي ثقيلة (F-15 / Valkyrie-19m)",
+role: "تفوق جوي ثقيل",
+lengthM: 19.4,
+wingspanM: 13.1,
+color: 0x4dabf7,
+accent: 0xffd43b,
+minSpeed: 38,
+maxSpeed: 195,
+accel: 95,
+turnRate: 1.55,
+pitchRate: 1.35,
+maxShield: 135,
+maxHp: 145,
+missiles: 8,
+flares: 6,
+turboMult: 1.42,
+desc: "طول 19.4m وعرض جناح 13.1m — ثبات عالٍ، دروع قوية، وحمولة صواريخ ثقيلة."
+},
+{
+id: "stealth_strike",
+name: "طائرة شبحية هجومية (F-22 / Phantom-19m)",
+role: "شبحية هجومية",
+lengthM: 18.9,
+wingspanM: 13.6,
+color: 0x748ffc,
+accent: 0x63e6be,
+minSpeed: 40,
+maxSpeed: 215,
+accel: 108,
+turnRate: 1.78,
+pitchRate: 1.55,
+maxShield: 100,
+maxHp: 110,
+missiles: 6,
+flares: 8,
+turboMult: 1.48,
+desc: "طول 18.9m وعرض جناح 13.6m — رشاقة 3D عالية ومشاعل حرارية إضافية."
+},
+{
+id: "armored_gunship",
+name: "قاذفة قتالية مدرّعة (A-10 / Ironclad-16m)",
+role: "قاذفة مدرّعة",
+lengthM: 16.3,
+wingspanM: 17.5,
+color: 0xffa94d,
+accent: 0xff6b6b,
+minSpeed: 34,
+maxSpeed: 165,
+accel: 82,
+turnRate: 1.32,
+pitchRate: 1.18,
+maxShield: 185,
+maxHp: 200,
+missiles: 10,
+flares: 6,
+turboMult: 1.32,
+desc: "جناح عريض 17.5m — دروع وصحة فائقة للبقاء في مستوى 5 نجوم."
+},
+{
+id: "high_mach_interceptor",
+name: "مقاتلة اعتراضية فائقة السرعة (MiG-31 / Flash-21.5m)",
+role: "اعتراضية فائقة السرعة",
+lengthM: 21.5,
+wingspanM: 14.2,
+color: 0x38d9a9,
+accent: 0xffe066,
+minSpeed: 45,
+maxSpeed: 245,
+accel: 125,
+turnRate: 1.62,
+pitchRate: 1.42,
+maxShield: 95,
+maxHp: 105,
+missiles: 6,
+flares: 7,
+turboMult: 1.65,
+desc: "هيكل طويل 21.5m — سرعة قصوى جنونية وتوربو مزدوج للاعتراض السريع."
+},
+{
+id: "multi_role_nextgen",
+name: "مقاتلة متعددة المهام متطورة (Rafale / Aegis-15.3m)",
+role: "متعددة المهام",
+lengthM: 15.3,
+wingspanM: 10.9,
+color: 0x66d9e8,
+accent: 0xf783ac,
+minSpeed: 36,
+maxSpeed: 205,
+accel: 104,
+turnRate: 1.72,
+pitchRate: 1.5,
+maxShield: 120,
+maxHp: 125,
+missiles: 7,
+flares: 7,
+turboMult: 1.45,
+desc: "طول 15.3m وعرض 10.9m — توازن متكامل في السرعة والمناورة والتسليح."
+}
+],
+
+ENEMY_ARCHETYPES: {
+interceptor: {
+name: "مقاتلة معادية مناوِرة",
+lengthM: 17.5,
+wingspanM: 12.0,
+color: 0xff6b6b,
+speed: 125,
+hp: 65,
+threatValue: 2,
+score: 250,
+fireCooldown: 0.72,
+missileCooldown: 6.2
+},
+heavy_gunner: {
+name: "قاذفة معادية ثقيلة",
+lengthM: 20.5,
+wingspanM: 18.0,
+color: 0xe8590c,
+speed: 92,
+hp: 155,
+threatValue: 4,
+score: 500,
+fireCooldown: 1.1,
+missileCooldown: 5.0
+},
+missile_cruiser: {
+name: "قاذفة صواريخ بعيدة المدى",
+lengthM: 19.0,
+wingspanM: 14.5,
+color: 0xbe4bdb,
+speed: 108,
+hp: 95,
+threatValue: 5,
+score: 650,
+fireCooldown: 1.25,
+missileCooldown: 3.3
+},
+ace_boss: {
+name: "قائد السرب — ACE BOSS",
+lengthM: 24.0,
+wingspanM: 19.5,
+color: 0xfa5252,
+speed: 132,
+hp: 360,
+threatValue: 8,
+score: 1800,
+fireCooldown: 0.5,
+missileCooldown: 2.6
+}
+}
+};
+"""
+
+storage_js = """window.SkyStrike3D = window.SkyStrike3D || {};
+
+window.SkyStrike3D.Storage = (function () {
+const KEY = "skystrike3d_career_v1";
+const defaults = {
+highScore: 0,
+maxStarsReached: 1,
+totalKills: 0,
+planeUsage: {},
+selectedPlaneId: "heavy_superiority",
+settings: { graphicsQuality: "high", volume: 70, muted: false, showHud: true }
+};
+
+function load() {
+try {
+const raw = localStorage.getItem(KEY);
+if (!raw) return JSON.parse(JSON.stringify(defaults));
+const p = JSON.parse(raw);
+return {
+...JSON.parse(JSON.stringify(defaults)),
+...p,
+settings: { ...defaults.settings, ...(p.settings || {}) },
+planeUsage: { ...(p.planeUsage || {}) }
+};
+} catch (_) {
+return JSON.parse(JSON.stringify(defaults));
+}
+}
+
+function save(data) {
+try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {}
+}
+
+function recordRun(data, planeId, score, maxStars, kills) {
+const next = {
+...data,
+highScore: Math.max(data.highScore || 0, score),
+maxStarsReached: Math.max(data.maxStarsReached || 1, maxStars),
+totalKills: (data.totalKills || 0) + kills,
+planeUsage: { ...(data.planeUsage || {}) },
+selectedPlaneId: planeId
+};
+next.planeUsage[planeId] = (next.planeUsage[planeId] || 0) + 1;
+save(next);
+return next;
+}
+
+function getMostUsedPlane(data) {
+let best = null, max = 0;
+for (const [id, c] of Object.entries(data.planeUsage || {})) {
+if (c > max) { max = c; best = id; }
+}
+return best;
+}
+
+return { load, save, recordRun, getMostUsedPlane };
+})();
+"""
+
+audio_js = """window.SkyStrike3D = window.SkyStrike3D || {};
+
+window.SkyStrike3D.Audio = (function () {
+let ctx = null, osc = null, gain = null, vol = 0.7, muted = false;
+
+function ensure() {
+if (!ctx) {
+const AC = window.AudioContext || window.webkitAudioContext;
+if (!AC) return null;
+ctx = new AC();
+osc = ctx.createOscillator();
+gain = ctx.createGain();
+osc.type = "sawtooth";
+osc.frequency.value = 65;
+gain.gain.value = 0.0001;
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start();
+}
+if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+return ctx;
+}
+
+function configure(s) {
+vol = Math.max(0, Math.min(1, (s.volume ?? 70) / 100));
+muted = Boolean(s.muted);
+}
+
+function updateEngine(speedRatio, turbo, playing) {
+if (!ctx || !osc || !gain) return;
+if (muted || !playing) {
+gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.1);
+return;
+}
+osc.frequency.setTargetAtTime(58 + speedRatio * 90 + (turbo ? 55 : 0), ctx.currentTime, 0.06);
+gain.gain.setTargetAtTime((0.025 + speedRatio * 0.03 + (turbo ? 0.035 : 0)) * vol, ctx.currentTime, 0.06);
+}
+
+function tone(f1, f2, dur, type, peak) {
+const c = ensure();
+if (!c || muted || vol <= 0) return;
+const now = c.currentTime;
+const o = c.createOscillator();
+const g = c.createGain();
+o.type = type || "triangle";
+o.frequency.setValueAtTime(f1, now);
+if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+g.gain.setValueAtTime((peak || 0.14) * vol, now);
+g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+o.connect(g);
+g.connect(c.destination);
+o.start(now);
+o.stop(now + dur + 0.01);
+}
+
+return {
+ensure,
+configure,
+updateEngine,
+playCannon: (piercing) => tone(piercing ? 540 : 320, piercing ? 130 : 95, piercing ? 0.11 : 0.075, piercing ? "sawtooth" : "square", piercing ? 0.14 : 0.1),
+playMissile: () => tone(190, 680, 0.28, "sawtooth", 0.16),
+playFlare: () => tone(760, 260, 0.18, "sine", 0.12),
+playExplosion: (big) => tone(big ? 110 : 150, 26, big ? 0.55 : 0.3, "sawtooth", big ? 0.26 : 0.18),
+playWarning: (u) => tone(720 + u * 460, 620, 0.06, "square", 0.08),
+playStarUp: (max) => tone(max ? 440 : 520, max ? 1040 : 880, 0.35, "triangle", 0.18),
+playSupply: () => tone(480, 920, 0.22, "sine", 0.14)
+};
+})();
+"""
+
+physics3d_js = """window.SkyStrike3D = window.SkyStrike3D || {};
+
+window.SkyStrike3D.Physics3D = (function () {
+function normalizeAngle(a) {
+while (a > Math.PI) a -= Math.PI * 2;
+while (a < -Math.PI) a += Math.PI * 2;
+return a;
+}
+
+function stepPlayer3D(player, input, dt, cfg, windVec, focusFactor) {
+const effDt = dt * focusFactor;
+
+if (player.rollTimer > 0) player.rollTimer = Math.max(0, player.rollTimer - effDt);
+if (player.rollCd > 0) player.rollCd = Math.max(0, player.rollCd - effDt);
+if (player.shieldRegenTimer > 0) player.shieldRegenTimer -= effDt;
+if (player.recoil > 0) player.recoil = Math.max(0, player.recoil - dt * 16);
+
+if (player.shieldRegenTimer <= 0 && player.shield < player.maxShield && player.hp > 0) {
+  player.shield = Math.min(player.maxShield, player.shield + cfg.SHIELD_REGEN_RATE * effDt);
+}
+
+const wantsTurbo = Boolean(input.turbo) && player.energy > 4 && !input.brake;
+const wantsFocus = Boolean(input.focus) && player.energy > 6;
+player.turboActive = wantsTurbo;
+player.focusActive = wantsFocus;
+
+if (wantsTurbo) player.energy = Math.max(0, player.energy - 28 * dt);
+else if (wantsFocus) player.energy = Math.max(0, player.energy - 22 * dt);
+else player.energy = Math.min(100, player.energy + 16 * dt);
+
+let thrust = 0;
+if (input.throttle) thrust += player.accel;
+if (input.brake) thrust -= player.accel * 0.85;
+if (wantsTurbo) thrust += player.accel * player.turboMult;
+
+const drag = (player.speed - 105) * 0.45;
+player.speed += (thrust - drag) * effDt;
+const topSpeed = wantsTurbo ? player.maxSpeed * player.turboMult : player.maxSpeed;
+player.speed = Math.max(player.minSpeed, Math.min(topSpeed, player.speed));
+
+const yawInput = (input.left ? 1 : 0) - (input.right ? 1 : 0);
+const pitchInput = (input.pitchUp ? 1 : 0) - (input.pitchDown ? 1 : 0);
+
+const gPenalty = wantsTurbo ? 0.86 : 1.0;
+player.yaw = normalizeAngle(player.yaw + yawInput * player.turnRate * gPenalty * effDt);
+
+const targetPitch = Math.max(-0.75, Math.min(0.75, player.pitch + pitchInput * player.pitchRate * effDt));
+player.pitch += (targetPitch - player.pitch) * Math.min(1, effDt * 8);
+
+// ميلان انعطاف حقيقي + التفاف Barrel Roll محوري
+const targetRoll = yawInput * 0.68;
+player.roll += (targetRoll - player.roll) * Math.min(1, effDt * 8.5);
+player.gForce = Math.hypot(yawInput, pitchInput) * (player.speed / 120) * (wantsTurbo ? 7.6 : 5.2);
+
+// متجه الطيران في الفضاء 3D (مقدمة الطائرة نحو -Z محلياً)
+const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(player.pitch, player.yaw, 0, "YXZ"));
+player.velocity.copy(forward).multiplyScalar(player.speed).add(windVec);
+
+player.stalled = player.speed < cfg.STALL_SPEED;
+if (player.stalled) {
+  player.velocity.y -= 18;
+}
+
+player.pos.addScaledVector(player.velocity, effDt);
+
+// حدود الارتفاع والمجال الجوي 3D
+if (player.pos.y < 25) {
+  player.pos.y = 25;
+  if (player.pitch < 0) player.pitch = 0;
+} else if (player.pos.y > 750) {
+  player.pos.y = 750;
+  if (player.pitch > 0) player.pitch = 0;
+}
+
+const horizDist = Math.hypot(player.pos.x, player.pos.z);
+if (horizDist > cfg.WORLD_RADIUS) {
+  const pullYaw = Math.atan2(-player.pos.x, -player.pos.z);
+  const diff = normalizeAngle(pullYaw - player.yaw);
+  player.yaw = normalizeAngle(player.yaw + diff * Math.min(1, effDt * 2.5));
+}
+}
+
+function stepMissile3D(m, enemies, flares, dt, focusFactor) {
+const effDt = dt * focusFactor;
+m.speed = Math.min(m.maxSpeed, m.speed + m.accel * effDt);
+
+let targetPos = null;
+if (m.fromPlayer) {
+  if (m.targetEnemy && !m.targetEnemy.dying && m.targetEnemy.hp > 0) {
+    targetPos = m.targetEnemy.pos;
+  } else {
+    let best = null, bestD = Infinity;
+    for (const e of enemies) {
+      if (e.dying || e.hp <= 0) continue;
+      const d = e.pos.distanceTo(m.pos);
+      if (d < bestD) { bestD = d; best = e; }
+    }
+    m.targetEnemy = best;
+    if (best) targetPos = best.pos;
+  }
+} else {
+  for (const f of flares) {
+    if (f.life > 0 && f.pos.distanceTo(m.pos) < 120 && Math.random() < effDt * 4.5) {
+      m.divertedFlare = f;
+      break;
+    }
+  }
+  if (m.divertedFlare && m.divertedFlare.life > 0) targetPos = m.divertedFlare.pos;
+  else if (m.playerPos) targetPos = m.playerPos;
+}
+
+const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(m.quat).normalize();
+if (targetPos) {
+  const desired = targetPos.clone().sub(m.pos).normalize();
+  const maxAngle = m.turnRate * effDt;
+  const angle = dir.angleTo(desired);
+  if (angle > 0.0001) {
+    const t = Math.min(1, maxAngle / angle);
+    dir.lerp(desired, t).normalize();
+    const targetQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), dir);
+    m.quat.slerp(targetQuat, Math.min(1, effDt * 12));
+  }
+}
+
+m.pos.addScaledVector(dir, m.speed * effDt);
+m.life -= dt;
+}
+
+function computeLead3D(shooterPos, projSpeed, target) {
+const dist = shooterPos.distanceTo(target.pos);
+const t = dist / Math.max(50, projSpeed);
+return target.pos.clone().addScaledVector(target.velocity, t);
+}
+
+return { normalizeAngle, stepPlayer3D, stepMissile3D, computeLead3D };
+})();
+"""
+
+ai3d_js = """window.SkyStrike3D = window.SkyStrike3D || {};
+
+window.SkyStrike3D.AI3D = (function () {
+const { normalizeAngle } = window.SkyStrike3D.Physics3D;
+
+function stepEnemy3D(enemy, player, bullets, dt, stars, focusFactor, spawnEnemyBullet, spawnEnemyMissile, spawnSmoke) {
+const effDt = dt * focusFactor;
+enemy.aiTimer += effDt;
+enemy.fireTimer = Math.max(0, enemy.fireTimer - effDt);
+enemy.missileTimer = Math.max(0, enemy.missileTimer - effDt);
+
+if (enemy.dying) {
+  enemy.dyingTimer -= effDt;
+  enemy.pitch -= 0.75 * effDt;
+  enemy.roll += 3.2 * effDt;
+  enemy.pos.y -= 28 * effDt;
+  const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(enemy.pitch, enemy.yaw, 0, "YXZ"));
+  enemy.pos.addScaledVector(fwd, enemy.speed * 0.65 * effDt);
+  if (Math.random() < 0.75) spawnSmoke(enemy.pos);
+  return enemy.dyingTimer <= 0;
+}
+
+const toPlayer = player.pos.clone().sub(enemy.pos);
+const dist = toPlayer.length();
+const dirToPlayer = toPlayer.clone().normalize();
+const desiredYaw = Math.atan2(-dirToPlayer.x, -dirToPlayer.z);
+const desiredPitch = Math.asin(Math.max(-0.85, Math.min(0.85, dirToPlayer.y)));
+
+const starBoost = 1 + (stars - 1) * 0.08;
+let targetYaw = desiredYaw;
+let targetPitch = desiredPitch + Math.sin(enemy.aiTimer * 1.9 + enemy.id) * 0.25;
+
+if (enemy.type === "interceptor") {
+  targetYaw += Math.sin(enemy.aiTimer * 2.5 + enemy.id) * 0.55;
+} else if (enemy.type === "heavy_gunner" && dist < 170) {
+  targetYaw += Math.PI * 0.5;
+} else if (enemy.type === "missile_cruiser" && dist < 240) {
+  targetYaw += Math.PI * 0.65;
+} else if (enemy.type === "ace_boss") {
+  targetYaw += Math.cos(enemy.aiTimer * 2.2) * 0.65;
+  targetPitch += Math.sin(enemy.aiTimer * 2.8) * 0.35;
+}
+
+// تفادي الطلقات القريبة
+for (const b of bullets) {
+  if (!b.fromPlayer) continue;
+  if (b.pos.distanceTo(enemy.pos) < 55) {
+    targetYaw += enemy.id % 2 === 0 ? 0.9 : -0.9;
+    targetPitch += 0.35;
+  }
+}
+
+const turnStep = 1.45 * starBoost * effDt;
+const yawDiff = normalizeAngle(targetYaw - enemy.yaw);
+enemy.yaw = normalizeAngle(enemy.yaw + Math.max(-turnStep, Math.min(turnStep, yawDiff)));
+enemy.pitch += (Math.max(-0.7, Math.min(0.7, targetPitch)) - enemy.pitch) * Math.min(1, effDt * 4.5);
+enemy.roll += (Math.max(-0.7, Math.min(0.7, yawDiff * 1.5)) - enemy.roll) * Math.min(1, effDt * 6);
+
+const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(enemy.pitch, enemy.yaw, 0, "YXZ")).normalize();
+enemy.velocity.copy(fwd).multiplyScalar(enemy.speed * starBoost);
+enemy.pos.addScaledVector(enemy.velocity, effDt);
+enemy.pos.y = Math.max(30, Math.min(680, enemy.pos.y));
+
+const align = fwd.dot(dirToPlayer);
+if (enemy.fireTimer <= 0 && dist < 440 && align > 0.88) {
+  enemy.fireTimer = Math.max(0.28, enemy.fireCooldown / starBoost);
+  if (enemy.type === "ace_boss") {
+    spawnEnemyBullet(enemy, -0.08);
+    spawnEnemyBullet(enemy, 0);
+    spawnEnemyBullet(enemy, 0.08);
+  } else {
+    spawnEnemyBullet(enemy, 0);
+  }
+}
+
+if (enemy.missileTimer <= 0 && dist < 520 && stars >= 2) {
+  enemy.missileTimer = Math.max(1.8, enemy.missileCooldown / starBoost);
+  spawnEnemyMissile(enemy);
+}
+
+return false;
+}
+
+return { stepEnemy3D };
+})();
+"""
+
+scene3d_js = """window.SkyStrike3D = window.SkyStrike3D || {};
+
+window.SkyStrike3D.Scene3D = (function () {
+// يبني مجسم طائرة 3D بمقياس حقيقي بالأمتار (Length و Wingspan)
+function buildJetMesh(lengthM, wingspanM, primaryHex, accentHex, isPlayer) {
+const group = new THREE.Group();
+
+const hullMat = new THREE.MeshStandardMaterial({
+  color: primaryHex,
+  roughness: 0.35,
+  metalness: 0.55
+});
+const accentMat = new THREE.MeshStandardMaterial({
+  color: accentHex,
+  roughness: 0.4,
+  metalness: 0.45
+});
+const canopyMat = new THREE.MeshStandardMaterial({
+  color: isPlayer ? 0x38bdf8 : 0xe879f9,
+  roughness: 0.15,
+  metalness: 0.85
+});
+const nozzleMat = new THREE.MeshStandardMaterial({
+  color: 0x334155,
+  roughness: 0.6,
+  metalness: 0.75
+});
+
+// جسم الطائرة الرئيسي (Fuselage) بطول حقيقي بالأمتار
+const fuseLen = lengthM * 0.72;
+const fuseRadius = Math.max(0.95, lengthM * 0.052);
+const fuseGeo = new THREE.CylinderGeometry(fuseRadius * 0.45, fuseRadius, fuseLen, 12);
+fuseGeo.rotateX(Math.PI / 2);
+const fuse = new THREE.Mesh(fuseGeo, hullMat);
+fuse.castShadow = true;
+fuse.receiveShadow = true;
+group.add(fuse);
+
+// الأنف المخروطي
+const noseGeo = new THREE.ConeGeometry(fuseRadius * 0.45, lengthM * 0.22, 12);
+noseGeo.rotateX(-Math.PI / 2);
+const nose = new THREE.Mesh(noseGeo, hullMat);
+nose.position.z = -(fuseLen * 0.5 + lengthM * 0.11);
+nose.castShadow = true;
+group.add(nose);
+
+// قمرة القيادة
+const canopyGeo = new THREE.SphereGeometry(fuseRadius * 0.65, 12, 10);
+canopyGeo.scale(0.85, 0.55, 2.2);
+const canopy = new THREE.Mesh(canopyGeo, canopyMat);
+canopy.position.set(0, fuseRadius * 0.68, -lengthM * 0.12);
+group.add(canopy);
+
+// الأجنحة الرئيسية بعرض حقيقي بالأمتار (Wingspan)
+const wingGeo = new THREE.BoxGeometry(wingspanM, Math.max(0.18, lengthM * 0.016), lengthM * 0.24);
+const wings = new THREE.Mesh(wingGeo, hullMat);
+wings.position.set(0, 0, lengthM * 0.04);
+wings.castShadow = true;
+wings.receiveShadow = true;
+group.add(wings);
+
+// أطراف الأجنحة المميزة
+const tipGeo = new THREE.BoxGeometry(wingspanM * 0.12, Math.max(0.16, lengthM * 0.014), lengthM * 0.14);
+const leftTip = new THREE.Mesh(tipGeo, accentMat);
+leftTip.position.set(-wingspanM * 0.52, 0.12, lengthM * 0.08);
+const rightTip = new THREE.Mesh(tipGeo, accentMat);
+rightTip.position.set(wingspanM * 0.52, 0.12, lengthM * 0.08);
+group.add(leftTip, rightTip);
+
+// الزعانف الرأسية الخلفية
+const finGeo = new THREE.BoxGeometry(Math.max(0.15, lengthM * 0.015), lengthM * 0.14, lengthM * 0.14);
+const leftFin = new THREE.Mesh(finGeo, accentMat);
+leftFin.position.set(-fuseRadius * 0.75, lengthM * 0.07, fuseLen * 0.36);
+leftFin.rotation.z = 0.22;
+const rightFin = new THREE.Mesh(finGeo, accentMat);
+rightFin.position.set(fuseRadius * 0.75, lengthM * 0.07, fuseLen * 0.36);
+rightFin.rotation.z = -0.22;
+group.add(leftFin, rightFin);
+
+// فوهات المحركات + لهب التوربو
+const nozzleGeo = new THREE.CylinderGeometry(fuseRadius * 0.55, fuseRadius * 0.65, lengthM * 0.09, 10);
+nozzleGeo.rotateX(Math.PI / 2);
+const nozzle = new THREE.Mesh(nozzleGeo, nozzleMat);
+nozzle.position.z = fuseLen * 0.52;
+group.add(nozzle);
+
+const flameGeo = new THREE.ConeGeometry(fuseRadius * 0.48, lengthM * 0.28, 10);
+flameGeo.rotateX(Math.PI / 2);
+const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+const flame = new THREE.Mesh(flameGeo, flameMat);
+flame.position.z = fuseLen * 0.56 + lengthM * 0.14;
+flame.name = "afterburnerFlame";
+group.add(flame);
+
+return group;
+}
+
+function createEnvironment(scene, worldRadius) {
+const envGroup = new THREE.Group();
+
+// أرضية/بحر شاسع أسفل الطائرات لتوضيح الارتفاع والسرعة الحقيقية
+const groundGeo = new THREE.CircleGeometry(worldRadius * 2.4, 64);
+groundGeo.rotateX(-Math.PI / 2);
+const groundMat = new THREE.MeshStandardMaterial({
+  color: 0x0b2538,
+  roughness: 0.75,
+  metalness: 0.25
+});
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.position.y = -120;
+ground.receiveShadow = true;
+envGroup.add(ground);
+
+// شبكة مرجعية أرضية لإحساس السرعة 3D
+const grid = new THREE.GridHelper(worldRadius * 2.2, 44, 0x22d3ee, 0x164e63);
+grid.position.y = -119;
+grid.material.opacity = 0.22;
+grid.material.transparent = true;
+envGroup.add(grid);
+
+// حدود المجال الجوي 3D
+const ringGeo = new THREE.RingGeometry(worldRadius - 6, worldRadius + 6, 72);
+ringGeo.rotateX(-Math.PI / 2);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.28 });
+const ring = new THREE.Mesh(ringGeo, ringMat);
+ring.position.y = 140;
+envGroup.add(ring);
+
+// طبقات سحب 3D
+const clouds = [];
+const cloudMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9, transparent: true, opacity: 0.34 });
+for (let i = 0; i < 45; i++) {
+  const r = 28 + Math.random() * 55;
+  const cGeo = new THREE.DodecahedronGeometry(r, 1);
+  cGeo.scale(1.8, 0.45, 1.3);
+  const mesh = new THREE.Mesh(cGeo, cloudMat);
+  const ang = Math.random() * Math.PI * 2;
+  const dist = 120 + Math.random() * (worldRadius - 150);
+  mesh.position.set(Math.cos(ang) * dist, 80 + Math.random() * 480, Math.sin(ang) * dist);
+  envGroup.add(mesh);
+  clouds.push(mesh);
+}
+
+scene.add(envGroup);
+return { envGroup, clouds, ring };
+}
+
+return { buildJetMesh, createEnvironment };
+})();
+"""
+
+game3d_js = """window.SkyStrike3D = window.SkyStrike3D || {};
+
+(function () {
+const { Config, Storage, Audio, Physics3D, AI3D, Scene3D } = window.SkyStrike3D;
+
+const container = document.getElementById("sceneContainer");
+const radarCanvas = document.getElementById("radarCanvas");
+const radarCtx = radarCanvas.getContext("2d");
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x091a30);
+scene.fog = new THREE.FogExp2(0x0b223d, 0.00055);
+
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 4500);
+
+const ambientLight = new THREE.AmbientLight(0x93c5fd, 0.85);
+scene.add(ambientLight);
+
+const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.8);
+sunLight.position.set(350, 520, 280);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.width = 2048;
+sunLight.shadow.mapSize.height = 2048;
+scene.add(sunLight);
+
+const explosionLight = new THREE.PointLight(0xff922b, 0, 260);
+scene.add(explosionLight);
+
+const env = Scene3D.createEnvironment(scene, Config.WORLD_RADIUS);
+
+let career = Storage.load();
+let selectedPlaneId = career.selectedPlaneId || Config.AIRCRAFT_ROSTER[0].id;
+let mode = "menu";
+let nextId = 1;
+let lastTime = performance.now();
+let state = null;
+
+const input = {
+throttle: false,
+brake: false,
+left: false,
+right: false,
+pitchUp: false,
+pitchDown: false,
+turbo: false,
+focus: false,
+fire: false
+};
+
+window.addEventListener("resize", () => {
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function applyQualitySettings() {
+const q = career.settings.graphicsQuality;
+renderer.shadowMap.enabled = q !== "low";
+sunLight.castShadow = q === "high";
+env.clouds.forEach((c, idx) => {
+c.visible = q === "high" ? true : q === "medium" ? idx % 2 === 0 : false;
+});
+}
+
+function getPlaneCfg() {
+return Config.AIRCRAFT_ROSTER.find((p) => p.id === selectedPlaneId) || Config.AIRCRAFT_ROSTER[0];
+}
+
+function clearDynamicObjects() {
+if (!state) return;
+if (state.playerMesh) scene.remove(state.playerMesh);
+for (const e of state.enemies) scene.remove(e.mesh);
+for (const b of state.bullets) scene.remove(b.mesh);
+for (const m of state.missiles) scene.remove(m.mesh);
+for (const f of state.flares) scene.remove(f.mesh);
+for (const pt of state.particles) scene.remove(pt.mesh);
+for (const s of state.supplies) scene.remove(s.mesh);
+}
+
+function createState() {
+clearDynamicObjects();
+const cfg = getPlaneCfg();
+const playerMesh = Scene3D.buildJetMesh(cfg.lengthM, cfg.wingspanM, cfg.color, cfg.accent, true);
+playerMesh.position.set(0, 240, 0);
+scene.add(playerMesh);
+
+return {
+  player: {
+    id: cfg.id,
+    name: cfg.name,
+    lengthM: cfg.lengthM,
+    wingspanM: cfg.wingspanM,
+    pos: new THREE.Vector3(0, 240, 0),
+    velocity: new THREE.Vector3(0, 0, -110),
+    yaw: 0,
+    pitch: 0,
+    roll: 0,
+    speed: 115,
+    minSpeed: cfg.minSpeed,
+    maxSpeed: cfg.maxSpeed,
+    accel: cfg.accel,
+    turnRate: cfg.turnRate,
+    pitchRate: cfg.pitchRate,
+    turboMult: cfg.turboMult,
+    maxShield: cfg.maxShield,
+    shield: cfg.maxShield,
+    maxHp: cfg.maxHp,
+    hp: cfg.maxHp,
+    energy: 100,
+    missiles: cfg.missiles,
+    flares: cfg.flares,
+    piercingAmmo: false,
+    fireCd: 0,
+    missileCd: 0,
+    flareCd: 0,
+    rollTimer: 0,
+    rollCd: 0,
+    shieldRegenTimer: 0,
+    recoil: 0,
+    gForce: 0,
+    stalled: false,
+    turboActive: false,
+    focusActive: false,
+    targetEnemy: null,
+    leadPoint: null
+  },
+  playerMesh,
+  enemies: [],
+  bullets: [],
+  missiles: [],
+  flares: [],
+  particles: [],
+  supplies: [],
+  stars: 1,
+  threatPoints: 0,
+  wave: 1,
+  kills: 0,
+  combo: 1,
+  maxCombo: 1,
+  comboTimer: 0,
+  score: 0,
+  shotsFired: 0,
+  shotsHit: 0,
+  elapsed: 0,
+  spawnTimer: 1.0,
+  supplyTimer: 12,
+  starBannerTimer: 0,
+  beepTimer: 0,
+  shake: 0,
+  incomingMissile: false,
+  bossSpawned: {}
+};
+}
+
+function pushFeed(text, kind) {
+const feed = document.getElementById("killFeed");
+const el = document.createElement("div");
+el.className = feed-item ${kind || ""};
+el.textContent = text;
+feed.prepend(el);
+while (feed.children.length > 5) feed.removeChild(feed.lastChild);
+setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3600);
+}
+
+function addParticle3D(pos, vel, colorHex, size, life) {
+if (!state) return;
+if (career.settings.graphicsQuality === "low" && state.particles.length > 120) return;
+const geo = new THREE.SphereGeometry(size, 6, 6);
+const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+const mesh = new THREE.Mesh(geo, mat);
+mesh.position.copy(pos);
+scene.add(mesh);
+state.particles.push({ mesh, vel: vel.clone(), life, maxLife: life });
+}
+
+function explode3D(pos, big) {
+Audio.playExplosion(big);
+state.shake = Math.max(state.shake, big ? 2.4 : 1.1);
+explosionLight.position.copy(pos);
+explosionLight.intensity = big ? 8 : 4;
+
+const count = big ? 34 : 16;
+const palette = [0xffe066, 0xff922b, 0xff6b6b, 0x94a3b8];
+for (let i = 0; i < count; i++) {
+  const vel = new THREE.Vector3(
+    (Math.random() - 0.5) * (big ? 130 : 75),
+    (Math.random() - 0.5) * (big ? 130 : 75),
+    (Math.random() - 0.5) * (big ? 130 : 75)
+  );
+  addParticle3D(pos, vel, palette[i % palette.length], big ? 1.5 : 0.9, 0.45 + Math.random() * 0.55);
+}
+}
+
+function spawnEnemy(overrideType) {
+const s = state.stars;
+let type = overrideType;
+if (!type) {
+const r = Math.random();
+if (s >= 5 && !state.bossSpawned[5]) { type = "ace_boss"; state.bossSpawned[5] = true; }
+else if (s >= 3 && !state.bossSpawned[3] && r < 0.22) { type = "ace_boss"; state.bossSpawned[3] = true; }
+else if (s >= 3 && r < 0.5) type = "missile_cruiser";
+else if (s >= 2 && r < 0.75) type = "heavy_gunner";
+else type = "interceptor";
+}
+
+const base = Config.ENEMY_ARCHETYPES[type];
+const mesh = Scene3D.buildJetMesh(base.lengthM, base.wingspanM, base.color, 0xfff3bf, false);
+const ang = Math.random() * Math.PI * 2;
+const dist = 340 + Math.random() * 220;
+const pos = new THREE.Vector3(
+  state.player.pos.x + Math.cos(ang) * dist,
+  Math.max(80, Math.min(540, state.player.pos.y + (Math.random() - 0.5) * 140)),
+  state.player.pos.z + Math.sin(ang) * dist
+);
+mesh.position.copy(pos);
+scene.add(mesh);
+
+const hpScale = 1 + (s - 1) * 0.22;
+state.enemies.push({
+  id: nextId++,
+  type,
+  name: base.name,
+  mesh,
+  pos,
+  velocity: new THREE.Vector3(),
+  yaw: ang + Math.PI / 2,
+  pitch: 0,
+  roll: 0,
+  speed: base.speed,
+  hp: Math.round(base.hp * hpScale),
+  maxHp: Math.round(base.hp * hpScale),
+  threatValue: base.threatValue,
+  score: base.score,
+  fireCooldown: base.fireCooldown,
+  missileCooldown: base.missileCooldown,
+  fireTimer: 0.7 + Math.random(),
+  missileTimer: 2.5 + Math.random() * 2,
+  aiTimer: Math.random() * 5,
+  dying: false,
+  dyingTimer: 1.2
+});
+
+if (type === "ace_boss") pushFeed(`👑 ظهر زعيم السرب 3D: ${base.name}`, "danger");
+}
+
+function spawnEnemyBullet(enemy, yawOffset) {
+const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(enemy.pitch, enemy.yaw + yawOffset, 0, "YXZ")).normalize();
+const geo = new THREE.SphereGeometry(0.45, 6, 6);
+const mat = new THREE.MeshBasicMaterial({ color: 0xff6b6b });
+const mesh = new THREE.Mesh(geo, mat);
+mesh.position.copy(enemy.pos).addScaledVector(fwd, enemy.lengthM * 0.55);
+scene.add(mesh);
+
+state.bullets.push({
+  fromPlayer: false,
+  piercing: false,
+  mesh,
+  pos: mesh.position,
+  vel: fwd.multiplyScalar(310 + state.stars * 18),
+  damage: enemy.type === "heavy_gunner" ? 14 : 9,
+  life: 2.2
+});
+}
+
+function spawnEnemyMissile(enemy) {
+const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(enemy.pitch, enemy.yaw, 0, "YXZ")).normalize();
+const geo = new THREE.CylinderGeometry(0.28, 0.28, 2.4, 8);
+geo.rotateX(Math.PI / 2);
+const mat = new THREE.MeshBasicMaterial({ color: 0xff2e63 });
+const mesh = new THREE.Mesh(geo, mat);
+mesh.position.copy(enemy.pos);
+scene.add(mesh);
+
+state.missiles.push({
+  fromPlayer: false,
+  mesh,
+  pos: mesh.position,
+  quat: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), fwd),
+  speed: 145,
+  maxSpeed: 295 + state.stars * 15,
+  accel: 140,
+  turnRate: 1.45 + state.stars * 0.1,
+  playerPos: state.player.pos,
+  divertedFlare: null,
+  damage: 24,
+  life: 5.0
+});
+pushFeed("🚀 صاروخ معادٍ 3D أُطلق نحوك!", "danger");
+}
+
+function firePlayerCannon() {
+const p = state.player;
+if (p.fireCd > 0 || p.hp <= 0) return;
+p.fireCd = p.piercingAmmo ? 0.2 : 0.11;
+p.recoil = 1;
+state.shotsFired += 1;
+Audio.playCannon(p.piercingAmmo);
+
+const spreadYaw = (Math.random() - 0.5) * (p.piercingAmmo ? 0.012 : 0.035);
+const spreadPitch = (Math.random() - 0.5) * (p.piercingAmmo ? 0.012 : 0.035);
+const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(p.pitch + spreadPitch, p.yaw + spreadYaw, 0, "YXZ")).normalize();
+
+const geo = new THREE.SphereGeometry(p.piercingAmmo ? 0.65 : 0.42, 6, 6);
+const mat = new THREE.MeshBasicMaterial({ color: p.piercingAmmo ? 0x66d9e8 : 0xffe066 });
+const mesh = new THREE.Mesh(geo, mat);
+mesh.position.copy(p.pos).addScaledVector(fwd, p.lengthM * 0.6);
+scene.add(mesh);
+
+const spd = p.piercingAmmo ? 480 : 420;
+state.bullets.push({
+  fromPlayer: true,
+  piercing: p.piercingAmmo,
+  mesh,
+  pos: mesh.position,
+  vel: fwd.multiplyScalar(spd),
+  damage: p.piercingAmmo ? 30 : 16,
+  life: 1.6
+});
+}
+
+function firePlayerMissile() {
+const p = state.player;
+if (p.missiles <= 0 || p.missileCd > 0 || p.hp <= 0) return;
+p.missiles -= 1;
+p.missileCd = 0.55;
+Audio.playMissile();
+
+const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(p.pitch, p.yaw, 0, "YXZ")).normalize();
+const geo = new THREE.CylinderGeometry(0.32, 0.32, 2.8, 8);
+geo.rotateX(Math.PI / 2);
+const mat = new THREE.MeshBasicMaterial({ color: 0xff922b });
+const mesh = new THREE.Mesh(geo, mat);
+mesh.position.copy(p.pos).addScaledVector(fwd, 6);
+scene.add(mesh);
+
+state.missiles.push({
+  fromPlayer: true,
+  mesh,
+  pos: mesh.position,
+  quat: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), fwd),
+  speed: 170,
+  maxSpeed: 390,
+  accel: 220,
+  turnRate: 3.2,
+  targetEnemy: p.targetEnemy,
+  damage: 80,
+  life: 4.5
+});
+pushFeed("🎯 إطلاق صاروخ 3D موجه!", "");
+}
+
+function deployFlares() {
+const p = state.player;
+if (p.flares <= 0 || p.flareCd > 0 || p.hp <= 0) return;
+p.flares -= 1;
+p.flareCd = 0.8;
+Audio.playFlare();
+
+for (let i = 0; i < 4; i++) {
+  const geo = new THREE.SphereGeometry(0.85, 8, 8);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffd43b });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.copy(p.pos);
+  scene.add(mesh);
+
+  const vel = new THREE.Vector3(
+    (Math.random() - 0.5) * 45,
+    -12 - Math.random() * 15,
+    (Math.random() - 0.5) * 45
+  );
+  state.flares.push({ mesh, pos: mesh.position, vel, life: 2.4 });
+}
+pushFeed("✨ تم إطلاق مشاعل حرارية 3D!", "supply");
+}
+
+function barrelRoll() {
+const p = state.player;
+if (p.rollCd > 0 || p.rollTimer > 0 || p.hp <= 0) return;
+p.rollTimer = 0.55;
+p.rollCd = 2.2;
+p.speed = Math.min(p.maxSpeed * 1.15, p.speed + 35);
+Audio.playFlare();
+}
+
+function spawnSupply() {
+const ang = Math.random() * Math.PI * 2;
+const dist = 140 + Math.random() * 260;
+const geo = new THREE.BoxGeometry(8, 8, 8);
+const mat = new THREE.MeshStandardMaterial({ color: 0x51cf66, emissive: 0x1b4332 });
+const mesh = new THREE.Mesh(geo, mat);
+mesh.position.set(
+state.player.pos.x + Math.cos(ang) * dist,
+Math.max(60, Math.min(480, state.player.pos.y + (Math.random() - 0.5) * 100)),
+state.player.pos.z + Math.sin(ang) * dist
+);
+scene.add(mesh);
+state.supplies.push({ mesh, pos: mesh.position, life: 24 });
+pushFeed("📦 حاوية إمدادات جوية 3D ظهرت!", "supply");
+}
+
+function updateStars() {
+let next = 1;
+for (let i = Config.STAR_THRESHOLDS.length - 1; i >= 0; i--) {
+if (state.threatPoints >= Config.STAR_THRESHOLDS[i]) {
+next = Math.min(Config.MAX_STARS, i + 1);
+break;
+}
+}
+if (next > state.stars) {
+state.stars = next;
+state.wave = next;
+state.starBannerTimer = 3.2;
+Audio.playStarUp(next >= 5);
+pushFeed(⭐ ارتفعت الخطورة إلى ${next} نجوم!, "danger");
+if (next >= 5) {
+scene.background = new THREE.Color(0x240914);
+scene.fog.color.setHex(0x2a0c18);
+} else if (next >= 3) {
+scene.background = new THREE.Color(0x131b30);
+scene.fog.color.setHex(0x19233d);
+}
+spawnEnemy();
+spawnEnemy();
+}
+}
+
+function damagePlayer(amount) {
+const p = state.player;
+if (p.hp <= 0) return;
+if (p.rollTimer > 0) amount *= 0.25;
+p.shieldRegenTimer = Config.SHIELD_REGEN_DELAY;
+state.shake = Math.max(state.shake, 1.4);
+
+if (p.shield > 0) {
+  const abs = Math.min(p.shield, amount);
+  p.shield -= abs;
+  const rem = amount - abs;
+  if (rem > 0) p.hp = Math.max(0, p.hp - rem);
+} else {
+  p.hp = Math.max(0, p.hp - amount);
+}
+
+if (p.hp <= 0) {
+  explode3D(p.pos, true);
+  finishGame();
+}
+}
+
+function finishGame() {
+mode = "gameover";
+Audio.updateEngine(0, false, false);
+career = Storage.recordRun(career, state.player.id, state.score, state.stars, state.kills);
+renderStats();
+const acc = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
+document.getElementById("endStatsGrid").innerHTML = <div class="end-stat"><span>النقاط النهائية</span><strong>${state.score}</strong></div> <div class="end-stat"><span>الطائرات المُسقطة</span><strong>${state.kills}</strong></div> <div class="end-stat"><span>أعلى Combo</span><strong>x${state.maxCombo}</strong></div> <div class="end-stat"><span>أقصى مستوى نجوم</span><strong>${state.stars} / 5 ★</strong></div> <div class="end-stat"><span>دقة الإصابة</span><strong>${acc}%</strong></div> <div class="end-stat"><span>مدة البقاء</span><strong>${Math.round(state.elapsed)}s</strong></div>;
+document.getElementById("hud").classList.add("hidden");
+document.getElementById("gameOverScreen").classList.remove("hidden");
+}
+
+function startGame() {
+Audio.ensure();
+Audio.configure(career.settings);
+applyQualitySettings();
+state = createState();
+mode = "playing";
+scene.background = new THREE.Color(0x091a30);
+scene.fog.color.setHex(0x0b223d);
+
+spawnEnemy("interceptor");
+spawnEnemy("interceptor");
+spawnEnemy("heavy_gunner");
+
+document.getElementById("startScreen").classList.add("hidden");
+document.getElementById("gameOverScreen").classList.add("hidden");
+document.getElementById("pauseScreen").classList.add("hidden");
+document.getElementById("hud").classList.toggle("hidden", !career.settings.showHud);
+}
+
+function setPaused(p) {
+if (mode !== "playing" && mode !== "paused") return;
+mode = p ? "paused" : "playing";
+document.getElementById("pauseScreen").classList.toggle("hidden", !p);
+if (p) Audio.updateEngine(0, false, false);
+}
+
+function projectToScreen(vec3) {
+const p = vec3.clone().project(camera);
+if (p.z > 1) return null;
+return {
+x: (p.x * 0.5 + 0.5) * window.innerWidth,
+y: (-p.y * 0.5 + 0.5) * window.innerHeight
+};
+}
+
+function updateReticles() {
+const lockEl = document.getElementById("lockReticle");
+const leadEl = document.getElementById("leadReticle");
+const t = state.player.targetEnemy;
+if (t && !t.dying && t.hp > 0) {
+const sp = projectToScreen(t.pos);
+if (sp) {
+lockEl.style.left = ${sp.x}px;
+lockEl.style.top = ${sp.y}px;
+lockEl.classList.remove("hidden");
+} else lockEl.classList.add("hidden");
+
+  if (state.player.leadPoint) {
+    const lp = projectToScreen(state.player.leadPoint);
+    if (lp) {
+      leadEl.style.left = `${lp.x}px`;
+      leadEl.style.top = `${lp.y}px`;
+      leadEl.classList.remove("hidden");
+    } else leadEl.classList.add("hidden");
+  } else leadEl.classList.add("hidden");
+} else {
+  lockEl.classList.add("hidden");
+  leadEl.classList.add("hidden");
+}
+}
+
+function updateRadar() {
+const p = state.player;
+const w = radarCanvas.width, r = w / 2, range = 900;
+radarCtx.clearRect(0, 0, w, w);
+radarCtx.fillStyle = "rgba(6, 16, 28, 0.92)";
+radarCtx.beginPath();
+radarCtx.arc(r, r, r - 2, 0, Math.PI * 2);
+radarCtx.fill();
+
+radarCtx.fillStyle = "#66d9e8";
+radarCtx.beginPath();
+radarCtx.arc(r, r, 3.5, 0, Math.PI * 2);
+radarCtx.fill();
+
+for (const e of state.enemies) {
+  const dx = ((e.pos.x - p.pos.x) / range) * (r - 10);
+  const dz = ((e.pos.z - p.pos.z) / range) * (r - 10);
+  if (Math.hypot(dx, dz) <= r - 6) {
+    radarCtx.fillStyle = e.type === "ace_boss" ? "#ffd43b" : "#ff6b6b";
+    radarCtx.beginPath();
+    radarCtx.arc(r + dx, r + dz, e.type === "ace_boss" ? 4.5 : 3, 0, Math.PI * 2);
+    radarCtx.fill();
+  }
+}
+}
+
+function updateHUD() {
+const p = state.player;
+document.getElementById("starsDisplay").textContent = "★".repeat(state.stars) + "☆".repeat(5 - state.stars);
+document.getElementById("waveDisplay").textContent = موجة ${state.wave};
+document.getElementById("killsDisplay").textContent = القتلات: ${state.kills};
+document.getElementById("comboDisplay").textContent = x${state.combo} COMBO;
+document.getElementById("scoreDisplay").textContent = النقاط: ${state.score};
+document.getElementById("speedDisplay").textContent = ${Math.round(p.speed * 1.94)} KT;
+document.getElementById("altDisplay").textContent = ${Math.round(p.pos.y * 10)} M;
+document.getElementById("threatLevelDisplay").textContent = ["", "منخفضة", "متوسطة", "مرتفعة", "حرجة", "قصوى (5★)"][state.stars] || "مرتفعة";
+document.getElementById("bestScoreDisplay").textContent = String(career.highScore || 0);
+
+document.getElementById("shieldBar").style.width = `${Math.max(0, (p.shield / p.maxShield) * 100)}%`;
+document.getElementById("shieldText").textContent = `${Math.round((p.shield / p.maxShield) * 100)}%`;
+document.getElementById("hpBar").style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
+document.getElementById("hpText").textContent = `${Math.round((p.hp / p.maxHp) * 100)}%`;
+document.getElementById("energyBar").style.width = `${Math.max(0, p.energy)}%`;
+document.getElementById("energyText").textContent = `${Math.round(p.energy)}%`;
+
+document.getElementById("ammoModeText").textContent = p.piercingAmmo ? "خارقة (PIERCE)" : "سريع (RAPID)";
+document.getElementById("missilesText").textContent = String(p.missiles);
+document.getElementById("flaresText").textContent = String(p.flares);
+
+document.getElementById("stallWarning").classList.toggle("hidden", !p.stalled);
+document.getElementById("missileWarning").classList.toggle("hidden", !state.incomingMissile);
+
+const alertEl = document.getElementById("starAlert");
+if (state.stars >= 5) {
+  alertEl.textContent = "🚨 إنذار أحمر: المستوى الأقصى للنجوم (5/5)";
+  alertEl.classList.remove("hidden");
+} else if (state.starBannerTimer > 0) {
+  alertEl.textContent = `⭐ ارتفعت الخطورة إلى ${state.stars} نجوم`;
+  alertEl.classList.remove("hidden");
+} else alertEl.classList.add("hidden");
+}
+
+function step(dt) {
+const p = state.player;
+state.elapsed += dt;
+p.fireCd = Math.max(0, p.fireCd - dt);
+p.missileCd = Math.max(0, p.missileCd - dt);
+p.flareCd = Math.max(0, p.flareCd - dt);
+state.starBannerTimer = Math.max(0, state.starBannerTimer - dt);
+explosionLight.intensity = Math.max(0, explosionLight.intensity - dt * 18);
+
+if (state.comboTimer > 0) {
+  state.comboTimer -= dt;
+  if (state.comboTimer <= 0) state.combo = 1;
+}
+
+const wind = new THREE.Vector3(Math.sin(state.elapsed * 0.6) * 8, 0, Math.cos(state.elapsed * 0.5) * 8);
+const focusFactor = p.focusActive ? 0.52 : 1.0;
+
+Physics3D.stepPlayer3D(p, input, dt, Config, wind, focusFactor);
+
+state.playerMesh.position.copy(p.pos);
+const rollSpin = p.rollTimer > 0 ? p.rollTimer * 12 : 0;
+state.playerMesh.rotation.set(p.pitch, p.yaw, p.roll + rollSpin, "YXZ");
+
+const flame = state.playerMesh.getObjectByName("afterburnerFlame");
+if (flame) {
+  const fScale = p.turboActive ? 1.85 : 0.75;
+  flame.scale.set(1, fScale, 1);
+  flame.material.color.setHex(p.turboActive ? 0x38bdf8 : 0xff922b);
+}
+
+if (input.fire) firePlayerCannon();
+
+// تحديد أقرب عدو ونقطة التقدم 3D
+let bestE = null, bestD = Infinity;
+for (const e of state.enemies) {
+  if (!e.dying && e.hp > 0) {
+    const d = e.pos.distanceTo(p.pos);
+    if (d < bestD) { bestD = d; bestE = e; }
+  }
+}
+p.targetEnemy = bestE;
+p.leadPoint = bestE ? Physics3D.computeLead3D(p.pos, p.piercingAmmo ? 480 : 420, bestE) : null;
+
+if (p.hp < p.maxHp * 0.45 && Math.random() < 0.45) {
+  addParticle3D(p.pos, new THREE.Vector3(0, 4, 0), 0x334155, 1.1, 0.5);
+}
+
+state.spawnTimer -= dt;
+if (state.enemies.length < Math.min(10, 3 + state.stars * 2) && state.spawnTimer <= 0) {
+  state.spawnTimer = Math.max(1.5, 4.0 - state.stars * 0.45);
+  spawnEnemy();
+}
+
+state.supplyTimer -= dt;
+if (state.supplyTimer <= 0) {
+  state.supplyTimer = 16;
+  spawnSupply();
+}
+
+// الأعداء
+for (let i = state.enemies.length - 1; i >= 0; i--) {
+  const e = state.enemies[i];
+  const done = AI3D.stepEnemy3D(
+    e, p, state.bullets, dt, state.stars, focusFactor,
+    spawnEnemyBullet, spawnEnemyMissile,
+    (pos) => addParticle3D(pos, new THREE.Vector3(0, 3, 0), 0x475569, 1.0, 0.5)
+  );
+  e.mesh.position.copy(e.pos);
+  e.mesh.rotation.set(e.pitch, e.yaw, e.roll, "YXZ");
+
+  if (done) {
+    explode3D(e.pos, e.type === "ace_boss" || e.type === "heavy_gunner");
+    scene.remove(e.mesh);
+    state.enemies.splice(i, 1);
+    continue;
+  }
+
+  if (e.pos.distanceTo(p.pos) < (p.lengthM + e.lengthM) * 0.35) {
+    damagePlayer(28);
+    e.hp -= 45;
+    if (e.hp <= 0) e.dying = true;
+  }
+}
+
+// الطلقات
+for (let i = state.bullets.length - 1; i >= 0; i--) {
+  const b = state.bullets[i];
+  b.pos.addScaledVector(b.vel, dt * focusFactor);
+  b.life -= dt;
+  if (b.life <= 0) { scene.remove(b.mesh); state.bullets.splice(i, 1); continue; }
+
+  if (b.fromPlayer) {
+    let hit = false;
+    for (const e of state.enemies) {
+      if (!e.dying && e.hp > 0 && b.pos.distanceTo(e.pos) < e.wingspanM * 0.48) {
+        e.hp -= b.damage;
+        state.shotsHit += 1;
+        hit = true;
+        addParticle3D(b.pos, new THREE.Vector3((Math.random() - 0.5) * 35, (Math.random() - 0.5) * 35, (Math.random() - 0.5) * 35), 0xffd43b, 0.55, 0.25);
+
+        if (e.hp <= 0) {
+          state.kills += 1;
+          state.combo += 1;
+          state.maxCombo = Math.max(state.maxCombo, state.combo);
+          state.comboTimer = 5;
+          state.threatPoints += e.threatValue;
+          state.score += e.score * state.combo;
+          pushFeed(`💥 تم إسقاط ${e.name} (+${e.score * state.combo})`, "");
+          updateStars();
+          if (e.type === "ace_boss") {
+            explode3D(e.pos, true);
+            scene.remove(e.mesh);
+            state.enemies.splice(state.enemies.indexOf(e), 1);
+          } else e.dying = true;
+        }
+        if (!b.piercing) break;
+      }
+    }
+    if (hit && !b.piercing) { scene.remove(b.mesh); state.bullets.splice(i, 1); }
+  } else if (b.pos.distanceTo(p.pos) < p.wingspanM * 0.36) {
+    damagePlayer(b.damage);
+    scene.remove(b.mesh);
+    state.bullets.splice(i, 1);
+  }
+}
+
+// المشاعل
+for (let i = state.flares.length - 1; i >= 0; i--) {
+  const f = state.flares[i];
+  f.pos.addScaledVector(f.vel, dt * focusFactor);
+  f.life -= dt;
+  if (f.life <= 0) { scene.remove(f.mesh); state.flares.splice(i, 1); }
+}
+
+// الصواريخ
+let anyIncoming = false;
+for (let i = state.missiles.length - 1; i >= 0; i--) {
+  const m = state.missiles[i];
+  Physics3D.stepMissile3D(m, state.enemies, state.flares, dt, focusFactor);
+  m.mesh.quaternion.copy(m.quat);
+  if (Math.random() < 0.65) addParticle3D(m.pos, new THREE.Vector3(0, 0, 0), 0xcbd5e1, 0.55, 0.3);
+
+  if (m.life <= 0) { scene.remove(m.mesh); state.missiles.splice(i, 1); continue; }
+
+  if (m.fromPlayer) {
+    for (const e of state.enemies) {
+      if (!e.dying && e.hp > 0 && m.pos.distanceTo(e.pos) < e.wingspanM * 0.52) {
+        e.hp -= m.damage;
+        explode3D(m.pos, false);
+        if (e.hp <= 0) {
+          state.kills += 1;
+          state.combo += 1;
+          state.maxCombo = Math.max(state.maxCombo, state.combo);
+          state.comboTimer = 5;
+          state.threatPoints += e.threatValue;
+          state.score += e.score * state.combo;
+          pushFeed(`🚀 صاروخ 3D أسقط ${e.name}!`, "");
+          updateStars();
+          e.dying = true;
+        }
+        scene.remove(m.mesh);
+        state.missiles.splice(i, 1);
+        break;
+      }
+    }
+  } else {
+    const dP = m.pos.distanceTo(p.pos);
+    if (dP < 260) anyIncoming = true;
+    if (m.divertedFlare && m.pos.distanceTo(m.divertedFlare.pos) < 12) {
+      explode3D(m.pos, false);
+      pushFeed("✨ تم تضليل صاروخ 3D بالمشاعل!", "supply");
+      scene.remove(m.mesh);
+      state.missiles.splice(i, 1);
+      continue;
+    }
+    if (dP < p.wingspanM * 0.4) {
+      explode3D(m.pos, true);
+      damagePlayer(m.damage);
+      scene.remove(m.mesh);
+      state.missiles.splice(i, 1);
+    }
+  }
+}
+
+state.incomingMissile = anyIncoming;
+if (anyIncoming) {
+  state.beepTimer -= dt;
+  if (state.beepTimer <= 0) {
+    state.beepTimer = 0.35;
+    Audio.playWarning(0.8);
+  }
+}
+
+// الإمدادات
+for (let i = state.supplies.length - 1; i >= 0; i--) {
+  const s = state.supplies[i];
+  s.mesh.rotation.y += 1.5 * dt;
+  s.life -= dt;
+  if (s.pos.distanceTo(p.pos) < 24) {
+    p.hp = Math.min(p.maxHp, p.hp + 35);
+    p.shield = Math.min(p.maxShield, p.shield + 45);
+    p.missiles = Math.min(14, p.missiles + 3);
+    p.flares = Math.min(14, p.flares + 3);
+    Audio.playSupply();
+    pushFeed("🛡️ تم استعادة الصحة والدروع والذخيرة!", "supply");
+    scene.remove(s.mesh);
+    state.supplies.splice(i, 1);
+    continue;
+  }
+  if (s.life <= 0) { scene.remove(s.mesh); state.supplies.splice(i, 1); }
+}
+
+// الجسيمات
+for (let i = state.particles.length - 1; i >= 0; i--) {
+  const pt = state.particles[i];
+  pt.mesh.position.addScaledVector(pt.vel, dt * focusFactor);
+  pt.life -= dt;
+  if (pt.life <= 0) { scene.remove(pt.mesh); state.particles.splice(i, 1); }
+}
+
+// كاميرا متابعة 3D بمقياس الطائرة الحقيقي لتبقى الطائرة كبيرة وواضحة
+const camDist = p.turboActive ? 34 : p.focusActive ? 20 : 28;
+const camHeight = p.turboActive ? 8.5 : 7.2;
+const backDir = new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(p.pitch, p.yaw, 0, "YXZ")).normalize();
+const desiredCam = p.pos.clone().addScaledVector(backDir, camDist).add(new THREE.Vector3(0, camHeight, 0));
+
+if (state.shake > 0) {
+  desiredCam.x += (Math.random() - 0.5) * state.shake;
+  desiredCam.y += (Math.random() - 0.5) * state.shake;
+  desiredCam.z += (Math.random() - 0.5) * state.shake;
+  state.shake = Math.max(0, state.shake - dt * 6);
+}
+
+camera.position.lerp(desiredCam, Math.min(1, dt * 8.5));
+const lookTarget = p.pos.clone().add(new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(p.pitch, p.yaw, 0, "YXZ")).multiplyScalar(22));
+camera.lookAt(lookTarget);
+
+sunLight.position.set(p.pos.x + 260, p.pos.y + 420, p.pos.z + 220);
+
+Audio.updateEngine(p.speed / p.maxSpeed, p.turboActive, true);
+updateHUD();
+updateRadar();
+updateReticles();
+}
+
+function loop(now) {
+const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+lastTime = now;
+
+if (mode === "playing" && state) {
+  step(dt);
+} else if (mode === "menu") {
+  const t = now * 0.00035;
+  camera.position.set(Math.cos(t) * 55, 255, Math.sin(t) * 55);
+  camera.lookAt(0, 240, 0);
+}
+
+renderer.render(scene, camera);
+requestAnimationFrame(loop);
+}
+
+function renderAircrafts() {
+const grid = document.getElementById("aircraftGrid");
+grid.innerHTML = "";
+for (const plane of Config.AIRCRAFT_ROSTER) {
+const el = document.createElement("div");
+el.className = plane-card ${plane.id === selectedPlaneId ? "selected" : ""};
+el.innerHTML = <div class="plane-role">${plane.role}</div><div class="plane-name">${plane.name}</div><div class="plane-spec">${plane.desc}<br/>• السرعة: ${plane.maxSpeed} m/s • الدروع/الصحة: ${plane.maxShield}/${plane.maxHp}</div>;
+el.onclick = () => {
+selectedPlaneId = plane.id;
+career.selectedPlaneId = plane.id;
+Storage.save(career);
+renderAircrafts();
+};
+grid.appendChild(el);
+}
+}
+
+function renderStats() {
+const bestId = Storage.getMostUsedPlane(career);
+const bestPlane = Config.AIRCRAFT_ROSTER.find((p) => p.id === bestId);
+document.getElementById("careerStats").innerHTML = <span>🏆 أعلى نتيجة: <b>${career.highScore || 0}</b></span> <span>★ أعلى نجوم: <b>${career.maxStarsReached || 1} / 5</b></span> <span>✈ إجمالي الإسقاطات: <b>${career.totalKills || 0}</b></span> <span>🛩 الأكثر استخداماً: <b>${bestPlane ? bestPlane.role : "—"}</b></span>;
+}
+
+window.addEventListener("keydown", (e) => {
+const c = e.code;
+if (c === "KeyW") input.throttle = true;
+if (c === "KeyS") input.brake = true;
+if (c === "KeyA" || c === "ArrowLeft") input.left = true;
+if (c === "KeyD" || c === "ArrowRight") input.right = true;
+if (c === "ArrowUp") input.pitchUp = true;
+if (c === "ArrowDown") input.pitchDown = true;
+if (c === "AltLeft" || c === "AltRight" || c === "KeyT") input.turbo = true;
+if (c === "KeyR") input.focus = true;
+if (c === "Space") { e.preventDefault(); input.fire = true; }
+
+if (mode === "playing") {
+  if (c === "KeyE" || c === "KeyF") firePlayerMissile();
+  if (c === "KeyX" || c === "KeyC") deployFlares();
+  if (c === "ShiftLeft" || c === "ShiftRight") barrelRoll();
+  if (c === "KeyQ") {
+    state.player.piercingAmmo = !state.player.piercingAmmo;
+    pushFeed(state.player.piercingAmmo ? "⚡ ذخيرة خارقة للدروع" : "🔫 رشاش سريع", "");
+  }
+  if (c === "KeyP" || c === "Escape") setPaused(true);
+  if (c === "KeyH") {
+    career.settings.showHud = !career.settings.showHud;
+    Storage.save(career);
+    document.getElementById("hud").classList.toggle("hidden", !career.settings.showHud);
+  }
+} else if (mode === "paused" && (c === "KeyP" || c === "Escape")) {
+  setPaused(false);
+}
+});
+
+window.addEventListener("keyup", (e) => {
+const c = e.code;
+if (c === "KeyW") input.throttle = false;
+if (c === "KeyS") input.brake = false;
+if (c === "KeyA" || c === "ArrowLeft") input.left = false;
+if (c === "KeyD" || c === "ArrowRight") input.right = false;
+if (c === "ArrowUp") input.pitchUp = false;
+if (c === "ArrowDown") input.pitchDown = false;
+if (c === "AltLeft" || c === "AltRight" || c === "KeyT") input.turbo = false;
+if (c === "KeyR") input.focus = false;
+if (c === "Space") input.fire = false;
+});
+
+renderer.domElement.addEventListener("mousedown", (e) => {
+if (mode !== "playing") return;
+if (e.button === 0) input.fire = true;
+if (e.button === 2) firePlayerMissile();
+});
+window.addEventListener("mouseup", (e) => { if (e.button === 0) input.fire = false; });
+renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
+
+document.getElementById("btnLaunch").onclick = startGame;
+document.getElementById("btnPlayAgain").onclick = startGame;
+document.getElementById("btnRestartPause").onclick = startGame;
+document.getElementById("btnResume").onclick = () => setPaused(false);
+document.getElementById("btnPause").onclick = () => setPaused(true);
+document.getElementById("btnToggleHud").onclick = () => {
+career.settings.showHud = !career.settings.showHud;
+Storage.save(career);
+document.getElementById("hud").classList.toggle("hidden", !career.settings.showHud);
+};
+
+const openSettings = () => {
+document.getElementById("graphicsQualitySelect").value = career.settings.graphicsQuality;
+document.getElementById("volumeRange").value = career.settings.volume;
+document.getElementById("muteCheckbox").checked = career.settings.muted;
+document.getElementById("showHudCheckbox").checked = career.settings.showHud;
+document.getElementById("settingsScreen").classList.remove("hidden");
+};
+document.getElementById("btnSettings").onclick = openSettings;
+document.getElementById("btnOpenSettingsStart").onclick = openSettings;
+document.getElementById("btnSaveSettings").onclick = () => {
+career.settings.graphicsQuality = document.getElementById("graphicsQualitySelect").value;
+career.settings.volume = Number(document.getElementById("volumeRange").value);
+career.settings.muted = document.getElementById("muteCheckbox").checked;
+career.settings.showHud = document.getElementById("showHudCheckbox").checked;
+Storage.save(career);
+Audio.configure(career.settings);
+applyQualitySettings();
+if (mode === "playing") document.getElementById("hud").classList.toggle("hidden", !career.settings.showHud);
+document.getElementById("settingsScreen").classList.add("hidden");
+};
+
+const toMenu = () => {
+mode = "menu";
+Audio.updateEngine(0, false, false);
+renderAircrafts();
+renderStats();
+document.getElementById("hud").classList.add("hidden");
+document.getElementById("pauseScreen").classList.add("hidden");
+document.getElementById("gameOverScreen").classList.add("hidden");
+document.getElementById("startScreen").classList.remove("hidden");
+};
+document.getElementById("btnChangePlanePause").onclick = toMenu;
+document.getElementById("btnBackToHangar").onclick = toMenu;
+
+applyQualitySettings();
+renderAircrafts();
+renderStats();
+requestAnimationFrame(loop);
+})();
+"""
+
+sanity_js = """const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const root = path.resolve(__dirname, "..");
+const configCode = fs.readFileSync(path.join(root, "js/config.js"), "utf8");
+const sandbox = { window: { SkyStrike3D: {} } };
+vm.runInNewContext(configCode, sandbox);
+
+const { Config } = sandbox.window.SkyStrike3D;
+assert.strictEqual(Config.AIRCRAFT_ROSTER.length, 5);
+assert.strictEqual(Config.MAX_STARS, 5);
+for (const plane of Config.AIRCRAFT_ROSTER) {
+assert.ok(plane.lengthM >= 14 && plane.lengthM <= 25, "True meter scale length");
+assert.ok(plane.wingspanM >= 10 && plane.wingspanM <= 20, "True meter scale wingspan");
+}
+console.log("3D SCALE SANITY CHECKS PASSED");
+"""
+
+files = {
+"sky-strike-3d/README.md": readme,
+"sky-strike-3d/index.html": index_html,
+"sky-strike-3d/styles.css": styles_css,
+"sky-strike-3d/js/config.js": config_js,
+"sky-strike-3d/js/storage.js": storage_js,
+"sky-strike-3d/js/audio.js": audio_js,
+"sky-strike-3d/js/physics3d.js": physics3d_js,
+"sky-strike-3d/js/ai3d.js": ai3d_js,
+"sky-strike-3d/js/scene3d.js": scene3d_js,
+"sky-strike-3d/js/game3d.js": game3d_js,
+"sky-strike-3d/tests/sanity-check.js": sanity_js,
+}
+
+for rel_path, content in files.items():
+with open(rel_path, "w", encoding="utf-8") as f:
+f.write(content)
+
+zip_path = "sky-strike-3d-true-scale.zip"
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+for foldername, _, filenames in os.walk("sky-strike-3d"):
+for filename in filenames:
+full = os.path.join(foldername, filename)
+zf.write(full, os.path.relpath(full, "sky-strike-3d"))
+
+print("Generated 3D zip:", zip_path)
+
+
+```text?code_stdout&code_event_index=1
+Generated 3D zip: sky-strike-3d-true-scale.zip
